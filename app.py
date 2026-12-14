@@ -18,6 +18,6 @@ class Page(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8000), Page) as server:
-        print("http://127.0.0.1:8000")
+    with ThreadingHTTPServer(("127.0.0.1", 8071), Page) as server:
+        print("http://127.0.0.1:8071")
         server.serve_forever()
