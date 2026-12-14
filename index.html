@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8">
     <title>語音辨識網頁</title>
     <style>
         .container {
@@ -20,47 +21,32 @@
     <script>
         const startButton = document.getElementById('startButton');
         const resultTextarea = document.getElementById('result');
-        
-       
-      
-        
 
-        // 檢查瀏覽器是否支援語音辨識功能
-        if ('webkitSpeechRecognition' in window) {
-            const recognition = new webkitSpeechRecognition();
 
-            // 設定語言為繁體中文
+
+
+
+        const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (Speech) {
+            const recognition = new Speech();
             recognition.lang = 'zh-TW';
-
-            // 當語音辨識開始時觸發
-            recognition.onstart = function() {
-                resultTextarea.value = '';
-                resultTextarea.placeholder = '正在辨識中...';
+            recognition.onresult = event => {
+                resultTextarea.value = event.results[0][0].transcript;
+                if (window.speechSynthesis) speakText(resultTextarea.value);
             };
-
-            // 當語音辨識結束時觸發
-            recognition.onresult = function(event) {
-            const result = event.results[0][0].transcript;
-             resultTextarea.value = result;
-
-            // 播放語音
-            speakText(result);
+            recognition.onerror = () => {
+                resultTextarea.placeholder = '請確認麥克風權限、網路及瀏覽器支援，再試一次。';
             };
-
-            // 當點擊開始錄音按鈕時觸發
-            startButton.addEventListener('click', function() {
+            recognition.onend = () => { startButton.disabled = false; };
+            startButton.onclick = () => {
                 recognition.start();
-            });
-
-            // 當點擊暫停說話按鈕時觸發
-            pauseButton.addEventListener('click', function() {
-                togglePause();
-            });
-
-        } 
-            else {
+                startButton.disabled = true;
+                resultTextarea.value = '';
+                resultTextarea.placeholder = '正在辨識中…';
+            };
+        } else {
             startButton.disabled = true;
-            resultTextarea.value = '抱歉，您的瀏覽器不支援語音辨識功能。';
+            resultTextarea.placeholder = '此瀏覽器不支援語音辨識，請使用 Chrome 或 Edge。';
         }
         // 播放語音函數
         function speakText(text) {
@@ -72,7 +58,7 @@
             speechSynthesis.speak(utterance);
         }
 
-        
+
     </script>
 </body>
 </html>
