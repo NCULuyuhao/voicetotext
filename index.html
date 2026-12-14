@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>語音辨識網頁</title>
     <style>
         .container {
@@ -14,53 +16,43 @@
         <h1>語音辨識網頁</h1>
         <button id="startButton">開始說話</button>
         <br><br>
-        <textarea id="result" rows="5" cols="50" placeholder="辨識結果將會顯示在這裡"></textarea>
+        <p id="notice" role="status"></p>
+        <textarea aria-label="辨識結果" style="max-width:95%" id="result" rows="5" cols="50" placeholder="辨識結果將會顯示在這裡"></textarea>
     </div>
 
     <script>
         const startButton = document.getElementById('startButton');
         const resultTextarea = document.getElementById('result');
-        
-       
-      
-        
 
-        // 檢查瀏覽器是否支援語音辨識功能
-        if ('webkitSpeechRecognition' in window) {
-            const recognition = new webkitSpeechRecognition();
-
-            // 設定語言為繁體中文
+        const notice = document.getElementById('notice');
+        const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (Speech) {
+            const recognition = new Speech();
             recognition.lang = 'zh-TW';
-
-            // 當語音辨識開始時觸發
-            recognition.onstart = function() {
-                resultTextarea.value = '';
-                resultTextarea.placeholder = '正在辨識中...';
+            recognition.onresult = event => {
+                resultTextarea.value = event.results[0][0].transcript;
+                notice.textContent = '辨識完成';
+                if (window.speechSynthesis) speakText(resultTextarea.value);
             };
-
-            // 當語音辨識結束時觸發
-            recognition.onresult = function(event) {
-            const result = event.results[0][0].transcript;
-             resultTextarea.value = result;
-
-            // 播放語音
-            speakText(result);
+            recognition.onerror = () => {
+                notice.textContent = '辨識失敗，請確認麥克風權限與網路後再試。';
             };
-
-            // 當點擊開始錄音按鈕時觸發
-            startButton.addEventListener('click', function() {
-                recognition.start();
-            });
-
-            // 當點擊暫停說話按鈕時觸發
-            pauseButton.addEventListener('click', function() {
-                togglePause();
-            });
-
-        } 
-            else {
+            recognition.onend = () => {
+                startButton.disabled = false;
+                if (notice.textContent === '正在辨識中…') notice.textContent = '未收到語音，請再試一次。';
+            };
+            startButton.onclick = () => {
+                try {
+                    recognition.start();
+                    startButton.disabled = true;
+                    notice.textContent = '正在辨識中…';
+                } catch {
+                    notice.textContent = '無法啟動麥克風，請再試一次。';
+                }
+            };
+        } else {
             startButton.disabled = true;
-            resultTextarea.value = '抱歉，您的瀏覽器不支援語音辨識功能。';
+            notice.textContent = '此瀏覽器不支援語音辨識，請使用 Chrome 或 Edge。';
         }
         // 播放語音函數
         function speakText(text) {
@@ -72,7 +64,7 @@
             speechSynthesis.speak(utterance);
         }
 
-        
+
     </script>
 </body>
 </html>
